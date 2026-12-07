@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yan-debuger.github.io/chinese-headstone/sitemap.xml

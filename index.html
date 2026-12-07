@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free tool: convert the year carved on a Chinese headstone, ancestral tablet or family register (Qing reign years, 民國 years, stem–branch years) to our calendar, plus common headstone words, surnames, hall names and old county names.">
+<meta property="og:title" content="Read the year on a Chinese headstone">
+<meta property="og:description" content="Pick the reign name and year number carved on the stone; the Western year appears. Free, nothing you type leaves the page.">
+<title>Read a Chinese Headstone: Year Converter, Common Words, Surnames</title>
+<link rel="canonical" href="https://yan-debuger.github.io/chinese-headstone/">
+<meta property="og:url" content="https://yan-debuger.github.io/chinese-headstone/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, respectful, exact — a reference card for descendants reading a family stone.
+   IDEA: a granite headstone rubbing: grey stone, carved black characters, one cinnabar seal.
+   PICTURE: the year converter itself, its result carved large like an inscription.
+   COLOUR and TYPE: granite grey + ink + cinnabar red; Noto Serif TC for characters, Source Sans 3 for English.
+   LAYOUT: converter band first, then glossary, surnames and hall names as searchable tables. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#121416);--stone:light-dark(#d9dad7,#2a2e31);--ink:light-dark(#17191b,#ecebe7);--mute:light-dark(#555b60,#a4a9ad);--red:light-dark(#b3241b,#e0574b);--line:light-dark(#c4c6c3,#3a3f43);--card:light-dark(#ffffff,#1b1e21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.zh{font-family:"Noto Serif TC","Noto Serif SC","Songti TC",serif}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0 0 .4em}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3vw,34px)}
+p{max-width:68ch}.mute{color:var(--mute)}a{color:var(--red)}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+table{width:100%;border-collapse:collapse;background:var(--card)}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){.stack td{padding-inline-start:112px}.stack td::before{font:400 14px/1.45 "Source Sans 3",system-ui,sans-serif;letter-spacing:0;width:104px;margin-inline-start:-112px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--stone);border-bottom:1px solid var(--line)}
+.conv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:stretch;margin-top:20px}
+.form{display:grid;gap:14px;align-content:start}.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}label small{font-weight:400;color:var(--mute)}
+.slab{position:relative;background:linear-gradient(160deg,light-dark(#5b6166,#3b4146),light-dark(#3e4347,#24282b));color:#f2f1ed;border-radius:14px 14px 6px 6px;padding:clamp(20px,3vw,34px);box-shadow:0 18px 30px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18);display:grid;align-content:center;min-height:300px}
+.slab .big{font-size:clamp(56px,10vw,104px);font-weight:700;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.slab .src{font-size:clamp(22px,3vw,30px);margin-bottom:10px;opacity:.95}
+.slab .note{font-size:15px;opacity:.88;margin-top:14px;max-width:46ch}
+.seal{position:absolute;top:16px;right:16px;width:54px;height:54px;border:2px solid #e0574b;color:#e0574b;display:grid;place-items:center;font-size:24px;border-radius:4px;transform:rotate(-4deg)}
+.cands{margin-top:12px;font-size:17px;opacity:.95}
+.warn{color:#ffd2cc}
+@media(max-width:760px){.conv{grid-template-columns:minmax(0,1fr)}.slab{order:-1;min-height:220px}}
+</style>
+<header class="band top"><div class="wrap">
+<h1>Read the year on a Chinese headstone</h1>
+<p class="mute">For families in North America reading a grandparent's stone, an ancestral tablet or a family register. Pick what is carved; the year in our calendar appears on the right.</p>
+<div class="conv">
+<form class="form" id="f" autocomplete="off">
+<label>Reign or era <small>the two characters before 年, e.g. 光緒 or 民國</small>
+<select id="era"></select></label>
+<div class="row">
+<label>Year number <small>元, 二十三, 廿三 or 23</small><input id="num" inputmode="text" placeholder="二十"></label>
+<label>Stem–branch year <small>two characters, often after 歲次</small><select id="gz"></select></label>
+</div>
+<p class="mute" style="margin:0;font-size:14px">You can fill in one of these or both. With both, the tool checks that they agree.</p>
+<p style="margin:0;font-size:15px"><a href="#order">Can't read the rest of the stone? Have it read for you</a></p>
+</form>
+<div class="slab" aria-live="polite"><div class="seal zh">年</div><div class="src zh" id="src">光緒二十年</div><div class="big" id="big">1894</div><div class="cands" id="cands"></div><div class="note" id="note"></div></div>
+</div>
+</div></header>
+
+<style>
+.cta{border-bottom:1px solid var(--line)}
+.offer{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:760px}
+.offer li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.offer b{display:block;font-size:26px;color:var(--red)}
+.btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:6px;min-height:44px}
+.btn[aria-disabled=true]{background:var(--line);color:var(--mute);cursor:default}
+.ex{margin:18px 0 6px;max-width:920px}.ex figcaption{font-weight:700;margin-bottom:6px}.ex td b{color:var(--red)}
+.notes{margin:10px 0 0;padding-left:1.2em;max-width:760px;font-size:15px}.notes li{margin:4px 0}
+</style>
+<section class="band cta" id="order"><div class="wrap">
+<h2>Need the whole stone read?</h2>
+<p>This page gives you the year and the common words. For the full inscription, send a clear photo. You get every character in traditional Chinese with pinyin, a plain English translation, dates in Western years, and notes on the names and the home county.</p>
+<figure class="ex">
+<figcaption>A sample reading <span class="mute">(an example stone; the names are invented)</span></figcaption>
+<table class="stack"><thead><tr><th>Where</th><th>Carved</th><th>Pinyin</th><th>English</th></tr></thead><tbody>
+<tr><td>Top</td><td class="zh c">廣東新寧</td><td class="py">Guǎngdōng Xīnníng</td><td>Xinning (Sunning) County, Guangdong: the home county</td></tr>
+<tr><td>Right</td><td class="zh c">光緒二十年歲次甲午</td><td class="py">Guāngxù èrshí nián suìcì jiǎwǔ</td><td>20th year of the Guangxu reign, a <i>jiawu</i> year: <b>1894</b></td></tr>
+<tr><td>Center</td><td class="zh c">顯考陳公諱國棟之墓</td><td class="py">xiǎn kǎo Chén gōng huì Guódòng zhī mù</td><td>The grave of our late father, Chen Guodong</td></tr>
+<tr><td>Left</td><td class="zh c">孝男　永華　永強　仝立</td><td class="py">xiào nán Yǒnghuá Yǒngqiáng tóng lì</td><td>Set up together by his sons Yonghua and Yongqiang</td></tr>
+</tbody></table>
+<ul class="notes">
+<li><span class="zh">新寧</span> was renamed Taishan (Toisan) in 1914. Search records under both names.</li>
+<li><span class="zh">諱</span> marks the personal name that follows: the father is Chen Guodong, who may appear as Chan Kwok Tung in Canadian or U.S. records.</li>
+<li>Both sons share <span class="zh">永</span>, the generation character, which helps place them on the family tree.</li>
+</ul>
+<p class="mute" style="font-size:14px;margin:8px 0 0">Every reading comes with notes like these on the names, the wife's maiden name and the home county when they are carved.</p>
+</figure>
+<ul class="offer"><li><b>$30</b>One headstone or ancestral tablet, back in 3 days.</li><li><b>$100</b>Up to 6 printed pages of a family register, or up to 4 stones, back in 7 days.</li></ul>
+<p><a class="btn" id="orderlink" href="#order">Send a photo for a free check</a></p>
+<p class="mute" style="font-size:14px">Send a photo first and you'll hear for free whether it can be read. Carved stones, printed registers and clear photos only; no heavy cursive handwriting. Characters that can't be read for certain are marked, never guessed. <a href="#photo">How to take a photo that can be read</a></p>
+</div></section>
+
+<style>
+.tips{counter-reset:t;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.tips li{counter-increment:t;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px 14px 54px;position:relative}
+.tips li::before{content:counter(t);position:absolute;left:16px;top:14px;width:26px;height:26px;border:2px solid var(--red);color:var(--red);border-radius:4px;display:grid;place-items:center;font-weight:700;font-size:15px;line-height:1}
+.tips b{display:block;margin-bottom:2px}
+</style>
+<section class="band" id="photo" style="background:var(--stone)"><div class="wrap">
+<h2>Photographing a stone so every character can be read</h2>
+<p class="mute">Already have a photo, even an old or blurry one? <a href="#order">Send it as it is</a>: you'll hear for free whether it can be read before you make another trip. If you're going to the cemetery, these six things decide whether every character comes out.</p>
+<ol class="tips">
+<li><b>Whole stone, then close-ups</b>One photo of the whole face, then one close-up of each column. Stand straight in front of the stone and crouch so the phone is level with its middle, not aimed down. Tap the characters on the screen to focus; if they stay blurry, step back a little.</li>
+<li><b>Light from the side</b>A carved stroke shows through the shadow inside the cut. Low morning or late-afternoon sun across the face works best. Keep the whole face in sun or the whole face in shade, because half and half hides the dark half. In shade, have someone hold a phone light low and to one side. Turn the flash off.</li>
+<li><b>Shiny stone? Watch the glare</b>On polished granite your reflection or the bright sky can sit right on the characters. Step a little to one side, or have someone shade the stone with an umbrella or a coat.</li>
+<li><b>Clean gently</b>Brush off loose dirt with a soft nylon or natural-bristle brush, never wire, and leave moss and lichen alone. On a dry, weathered, unpolished stone, a little plain water on a sponge can bring out worn strokes. Don't wet polished stone, flaking stone, or any stone when it's near or below freezing. Never use chalk, shaving cream, flour or cleaners: they harm the stone, and many cemeteries forbid them.</li>
+<li><b>Sides, base and back</b>The home county, a second date or the children's names are sometimes carved on a side, the base or the back. Photograph every carved surface.</li>
+<li><b>Send the original photo</b>Upload it straight from your phone's Photos or Gallery app. A screenshot, or a copy saved from WeChat, WhatsApp or a text message, is shrunk and small strokes get lost. If your phone asks what size to send, pick Actual Size.</li>
+</ol>
+<p style="margin-top:14px"><a href="#order">Send your photo for a free check</a></p>
+</div></section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 14px}.tools input{flex:1 1 260px}
+.c{font-size:22px;white-space:nowrap}.py{white-space:nowrap;color:var(--mute)}
+.count{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.c,.py{white-space:normal;overflow-wrap:anywhere}}
+</style>
+<section class="band" id="phrases"><div class="wrap">
+<h2>Words you will see on the stone</h2>
+<p class="mute">Older stones in North America are carved in traditional characters, read top to bottom, right column first. Simplified forms are shown after the slash.</p>
+<div class="tools"><input id="q1" type="search" placeholder="Search a character or an English word, e.g. mother, 考" aria-label="Search phrases"><span class="count" id="n1"></span></div>
+<table class="stack"><thead><tr><th>Characters</th><th>Pinyin</th><th>Meaning on a headstone</th></tr></thead><tbody id="t1"></tbody></table>
+</div></section>
+
+<section class="band" id="surnames" style="background:var(--stone)"><div class="wrap">
+<h2>Family names and their English spellings</h2>
+<p class="mute">Early immigrants spelled names the way they were said in Cantonese, Taishanese or Hokkien, not in today's Mandarin pinyin. One English spelling can belong to several Chinese surnames: Wong may be 黃 or 王, Ng may be 吳, 伍 or (in Hokkien) 黃. The carved characters decide.</p>
+<div class="tools"><input id="q2" type="search" placeholder="Search a spelling or a character, e.g. Wong, Moy, 譚" aria-label="Search surnames"><span class="count" id="n2"></span></div>
+<table class="stack"><thead><tr><th>Surname</th><th>Mandarin</th><th>Common North American spellings</th></tr></thead><tbody id="t2"></tbody></table>
+</div></section>
+
+<section class="band" id="halls"><div class="wrap">
+<h2>Hall names (堂號)</h2>
+<p class="mute">A surname's hall name points to the place its clan traces back to, and appears on ancestral tablets, lanterns and family association buildings, e.g. 隴西堂 for the Lee family. These are the commonly used ones; a family may use a different hall name.</p>
+<div class="tools"><input id="q3" type="search" placeholder="Search a surname or a hall name" aria-label="Search hall names"><span class="count" id="n3"></span></div>
+<div class="scroll"><table><thead><tr><th>Surname</th><th>Hall name</th><th>Pinyin</th></tr></thead><tbody id="t3"></tbody></table></div>
+</div></section>
+
+<section class="band" id="counties" style="background:var(--stone)"><div class="wrap">
+<h2>County names: then and now</h2>
+<p class="mute">Stones and family registers name the home county as it was called at the time. Many early Chinese in North America came from these Pearl River Delta counties. Hometown associations often still use the old names.</p>
+<div class="tools"><input id="q4" type="search" placeholder="Search an old or new name, e.g. 新寧, Taishan" aria-label="Search county names"><span class="count" id="n4"></span></div>
+<table class="stack"><thead><tr><th>Name on the stone</th><th>Pinyin</th><th>Today</th></tr></thead><tbody id="t4"></tbody></table>
+</div></section>
+
+<style>.foot{background:var(--ink);color:var(--bg)}.foot a{color:light-dark(#ffb3aa,#b3241b)}.foot p{max-width:80ch}</style>
+<footer class="band foot"><div class="wrap">
+<h2 style="font-size:24px">Dates by month and day</h2>
+<p>Months and days on a stone are usually in the Chinese lunar calendar (正月 = 1st month, 臘月 = 12th, 初一 = 1st day). A death in the 11th or 12th lunar month can fall in January or February of the next Western year. The Hong Kong Observatory publishes free day-by-day conversion tables for 1901–2100: <a href="https://www.hko.gov.hk/en/gts/time/conversion.htm">hko.gov.hk conversion tables</a>.</p>
+<p>Ages after 享年 or 享壽 are usually counted the traditional way, one or two years more than the Western age.</p>
+<p style="opacity:.75;font-size:14px">Reference compiled with care, but check anything important against the stone itself and family records. No data you type here leaves this page.</p>
+</div></footer>
+
+<script>
+{
+const S='甲乙丙丁戊己庚辛壬癸',B='子丑寅卯辰巳午未申酉戌亥',AN='Rat Ox Tiger Rabbit Dragon Snake Horse Goat Monkey Rooster Dog Pig'.split(' ');
+const ERAS=[['','— not carved —',0,0],['順治','順治 / 顺治 Shunzhi (Qing)',1644,18],['康熙','康熙 Kangxi (Qing)',1662,61],['雍正','雍正 Yongzheng (Qing)',1723,13],['乾隆','乾隆 Qianlong (Qing)',1736,60],['嘉慶','嘉慶 / 嘉庆 Jiaqing (Qing)',1796,25],['道光','道光 Daoguang (Qing)',1821,30],['咸豐','咸豐 / 咸丰 Xianfeng (Qing)',1851,11],['同治','同治 Tongzhi (Qing)',1862,13],['光緒','光緒 / 光绪 Guangxu (Qing)',1875,34],['宣統','宣統 / 宣统 Xuantong (Qing)',1909,3],['民國','民國 / 民国 Republic of China',1912,200]];
+const gzName=i=>S[i%10]+B[i%12];
+const gzOfYear=y=>((y-4)%60+60)%60;
+const era=document.getElementById('era'),gz=document.getElementById('gz'),num=document.getElementById('num');
+era.innerHTML=ERAS.map((e,i)=>`<option value="${i}">${e[1]}</option>`).join('');
+gz.innerHTML='<option value="">— not carved —</option>'+Array.from({length:60},(_,i)=>`<option value="${i}">${gzName(i)} · ${['Wood','Wood','Fire','Fire','Earth','Earth','Metal','Metal','Water','Water'][i%10]} ${AN[i%12]}</option>`).join('');
+const D={'〇':0,'零':0,'一':1,'二':2,'兩':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+function parseNum(t){t=(t||'').trim().replace(/年$/,'');if(!t)return null;if(/^\d+$/.test(t))return +t;if(t==='元'||t==='正')return 1;
+ t=t.replace(/^廿/,'二十').replace(/^卅/,'三十').replace(/^卌/,'四十');let n=0,cur=0,ok=false;
+ for(const ch of t){if(ch in D){cur=D[ch];ok=true}else if(ch==='十'){n+=(ok?cur:1)*10;cur=0;ok=false}else if(ch==='百'){n+=(ok?cur:1)*100;cur=0;ok=false}else return NaN}
+ return n+cur}
+const $=id=>document.getElementById(id);
+function show(src,big,cands,note){$('src').textContent=src;$('big').textContent=big;$('cands').textContent=cands;$('note').innerHTML=note}
+function update(){
+ const e=ERAS[+era.value],n=parseNum(num.value),g=gz.value===''?null:+gz.value;
+ const lunar='The Chinese year starts in late January or February, so an event early in the Western year may belong to the previous Chinese year.';
+ if(e[0]&&n!==null){
+  if(isNaN(n)||n<1){show(e[0]+(num.value||'')+'年','?','',`<span class="warn">Could not read “${esc(num.value)}” as a year number. Try 元, 十五, 廿三 or digits.</span>`);return}
+  const y=e[2]+n-1;let note=lunar;
+  if(n>e[3])note=`<span class="warn">${e[0]} lasted ${e[3]} years, so year ${n} did not exist. Check the carving.</span>`;
+  else if(e[0]==='民國'&&y>1949)note='民國 years after 1949 are used in Taiwan. '+lunar;
+  const gy=gzOfYear(y);let line=`${gzName(gy)} year`;
+  if(g!==null)line+=g===gy?' — matches the stem–branch carved':' — does not match '+gzName(g)+'; one of the two is misread';
+  show(e[0]+(n===1?'元':num.value.replace(/年$/,''))+'年',String(y),line,note);return}
+ if(g!==null){const ys=[];for(let y=1700;y<=2040;y++)if(gzOfYear(y)===g)ys.push(y);
+  show('歲次 '+gzName(g),ys.filter(y=>y>=1840&&y<=1990).join(' / '),'Other cycles: '+ys.filter(y=>y<1840||y>1990).join(', '),'A stem–branch name repeats every 60 years. Pick the one that fits the person’s life; a reign name on the stone settles it.');return}
+ show('—','—','','Choose a reign or a stem–branch year to begin.')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+era.value='9';num.value='二十';
+[era,gz,num].forEach(x=>x.addEventListener('input',update));update();
+
+const P=[['顯考 / 显考','xiǎn kǎo','my late father (carved by his children)'],['顯妣 / 显妣','xiǎn bǐ','my late mother'],['先考 · 先妣','xiān kǎo · xiān bǐ','late father · late mother'],['祖考 · 祖妣','zǔ kǎo · zǔ bǐ','late grandfather · late grandmother'],['皇清','huáng qīng','“of the Qing dynasty”: the person died before 1912'],['府君','fǔ jūn','honorific for a deceased man, head of the household'],['公','gōng','honorific after a man’s name, like “the honoured”'],['孺人','rú rén','honorific for a deceased wife'],['太君','tài jūn','honorific for an elderly deceased mother'],['陳門李氏 / 陈门李氏','Chén mén Lǐ shì','pattern: Mrs. Chen, born Li (married into the Chen family)'],['氏','shì','follows a woman’s maiden surname, like “née”'],['諱 / 讳','huì','“whose given name was”; the personal name follows'],['字 · 號 / 号','zì · hào','courtesy name · literary or business name'],['享年','xiǎng nián','aged (at death)'],['享壽 / 享寿','xiǎng shòu','aged, used for elders, often over 60'],['生於 / 生于','shēng yú','born on'],['卒於 / 卒于 · 歿 / 殁','zú yú · mò','died on · died'],['歲次 / 岁次','suì cì','“in the year”, followed by a stem–branch name'],['吉日 · 吉旦','jí rì · jí dàn','“an auspicious day”: the day the stone was set, date not given'],['立 · 仝立','lì · tóng lì','erected by · erected together by'],['孝男 · 孝女 · 孝孫 / 孝孙','xiào nán · xiào nǚ · xiào sūn','the filial son(s) · daughter(s) · grandson(s), who set up the stone'],['之墓','zhī mù','“the grave of”'],['合葬 · 合墓','hé zàng · hé mù','joint grave of a couple'],['壽終正寢 / 寿终正寝','shòu zhōng zhèng qǐn','died peacefully at home (for a man; 內寢 for a woman)'],['祖籍 · 原籍','zǔ jí · yuán jí','ancestral home: the county and village the family came from'],['縣 · 鄉 · 村 · 里','xiàn · xiāng · cūn · lǐ','county · township · village · neighbourhood'],['四邑','sì yì','the Four Counties: 台山, 開平, 恩平, 新會, home of many early Chinese in North America'],['新寧 / 新宁','xīn níng','old name of 台山 Taishan, used until 1914'],['香山','xiāng shān','old name of 中山 Zhongshan, used until 1925'],['民國 / 民国','mín guó','Republic of China year; 民國元年 = 1912'],['公元 · 西元','gōng yuán · xī yuán','Western (Common Era) year']];
+const SN=[['陳 / 陈','Chén','Chan, Chin, Chun, Chen; Tan (Hokkien)'],['黃 / 黄','Huáng','Wong, Huang, Hwang; Ng, Wee, Oei (Hokkien)'],['王','Wáng','Wong, Wang; Ong (Hokkien)'],['李','Lǐ','Lee, Li, Lei'],['張 / 张','Zhāng','Cheung, Chang, Zhang; Teo (Teochew, Hokkien)'],['林','Lín','Lam, Lum (Taishanese), Lin; Lim (Hokkien)'],['劉 / 刘','Liú','Lau, Lew, Lowe, Liu'],['吳 / 吴','Wú','Ng, Woo, Wu; Goh (Hokkien)'],['伍','Wǔ','Ng, Woo, Wu'],['何','Hé','Ho, Hoe, He'],['鄭 / 郑','Zhèng','Cheng, Chang, Zheng; Tay (Hokkien)'],['周','Zhōu','Chow, Jow (Taishanese), Chou, Zhou'],['余','Yú','Yee (Taishanese), Yu, Yue'],['譚 / 谭','Tán','Tam, Hom, Tom (Taishanese), Tan'],['鄺 / 邝','Kuàng','Kwong, Fong (Taishanese)'],['梁','Liáng','Leung, Leong, Liang'],['馬 / 马','Mǎ','Ma, Mah'],['雷','Léi','Louie, Lui, Lei'],['關 / 关','Guān','Kwan, Quan, Guan'],['甄','Zhēn','Yan, Gin (Taishanese), Zhen'],['朱','Zhū','Chu, Gee (Taishanese), Choo, Zhu'],['梅','Méi','Moy (Taishanese), Mui, Mei'],['司徒','Sītú','Szeto, Seto, Situ'],['歐陽 / 欧阳','Ōuyáng','Auyeung, Au-Yeung, Ouyang'],['黎','Lí','Lai, Lay, Li'],['蔡','Cài','Choi, Choy, Tsai, Cai; Chua (Hokkien)'],['許 / 许','Xǔ','Hui, Hsu, Xu; Koh (Hokkien)'],['鍾 / 钟','Zhōng','Chung, Chong, Zhong'],['方','Fāng','Fong, Fang'],['胡','Hú','Woo, Wu, Hu'],['楊 / 杨','Yáng','Yeung, Young, Yang; Yeo (Hokkien)'],['趙 / 赵','Zhào','Chiu, Chao, Zhao'],['曾','Zēng','Tsang, Tseng, Zeng'],['鄧 / 邓','Dèng','Tang, Dang, Deng'],['羅 / 罗','Luó','Lo, Law, Lowe, Luo'],['盧 / 卢','Lú','Lo, Lou, Lowe, Lu']];
+const H=[['陳 Chen','潁川 / 颍川','Yǐngchuān'],['李 Li','隴西 / 陇西','Lǒngxī'],['王 Wang','太原 · 琅琊','Tàiyuán · Lángyá'],['張 Zhang','清河','Qīnghé'],['劉 Liu','彭城','Péngchéng'],['黃 Huang','江夏','Jiāngxià'],['林 Lin','西河','Xīhé'],['吳 Wu','延陵','Yánlíng'],['趙 Zhao','天水','Tiānshuǐ'],['周 Zhou','汝南','Rǔnán'],['鄭 Zheng','滎陽 / 荥阳','Xíngyáng'],['何 He','廬江 / 庐江','Lújiāng'],['梁 Liang','安定','Āndìng'],['胡 Hu','安定','Āndìng'],['馬 Ma','扶風 / 扶风','Fúfēng'],['朱 Zhu','沛國 / 沛国','Pèiguó'],['楊 Yang','弘農 / 弘农','Hóngnóng'],['謝 Xie','陳留 / 陈留','Chénliú'],['孫 Sun','樂安 / 乐安','Lè’ān'],['徐 Xu','東海 / 东海','Dōnghǎi'],['許 Xu','高陽 / 高阳','Gāoyáng'],['鄧 Deng','南陽 / 南阳','Nányáng'],['蔡 Cai','濟陽 / 济阳','Jǐyáng'],['郭 Guo','太原','Tàiyuán'],['羅 Luo','豫章','Yùzhāng'],['鍾 Zhong','潁川 / 颍川','Yǐngchuān'],['余 Yu','下邳','Xiàpī'],['雷 Lei','馮翊 / 冯翊','Féngyì']];
+const CO=[['新寧 / 新宁','Xīnníng','Taishan 台山 (renamed 1914); also called 寧陽 in association names'],['寧陽 / 宁阳','Níngyáng','another name for 新寧 Taishan, used by hometown associations'],['台山','Táishān','Taishan, a county-level city of Jiangmen, Guangdong'],['赤溪','Chìxī','a small former county, merged into Taishan in the 1950s'],['開平 / 开平','Kāipíng','Kaiping, a county-level city of Jiangmen'],['恩平','Ēnpíng','Enping, a county-level city of Jiangmen'],['新會 / 新会','Xīnhuì','Xinhui, now a district of Jiangmen'],['岡州 / 冈州','Gāngzhōu','old literary name for 新會 Xinhui, used in association names'],['鶴山 / 鹤山','Hèshān','Heshan, a county-level city of Jiangmen'],['四邑','Sìyì','the Four Counties: 台山, 開平, 恩平, 新會 (五邑 adds 鶴山)'],['香山','Xiāngshān','Zhongshan 中山 (renamed 1925)'],['中山','Zhōngshān','Zhongshan city; Zhuhai 珠海 was split off from it in 1953'],['順德 / 顺德','Shùndé','Shunde, now a district of Foshan'],['南海','Nánhǎi','Nanhai, now a district of Foshan'],['三水','Sānshuǐ','Sanshui, now a district of Foshan'],['番禺','Pānyú','Panyu, now a district of Guangzhou'],['花縣 / 花县','Huāxiàn','Huadu, now a district of Guangzhou'],['增城','Zēngchéng','Zengcheng, now a district of Guangzhou'],['東莞 / 东莞','Dōngguǎn','Dongguan city'],['寶安 / 宝安','Bǎo’ān','Shenzhen 深圳 (renamed 1979); Bao’an is now one of its districts']];
+function table(rows,tb,q,cnt,cls){const s=(q.value||'').trim().toLowerCase();const r=rows.filter(x=>!s||x.join(' ').toLowerCase().includes(s));
+ tb.innerHTML=r.length?r.map(x=>`<tr><td class="zh c">${esc(x[0])}</td><td class="py">${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join(''):`<tr><td colspan="3" class="mute">Nothing matches “${esc(q.value)}”. Try fewer letters or one character.</td></tr>`;
+ cnt.textContent=`${r.length} of ${rows.length}`}
+[[P,'t1','q1','n1'],[SN,'t2','q2','n2'],[H,'t3','q3','n3'],[CO,'t4','q4','n4']].forEach(([rows,t,q,n])=>{const tb=$(t),qi=$(q),c=$(n);qi.addEventListener('input',()=>table(rows,tb,qi,c));table(rows,tb,qi,c)});
+}
+</script>
+<script>
+{ // Order link: paste the Fiverr gig URL here once the gig is live. Until then the button says so instead of leading nowhere.
+const ORDER_URL = 'https://www.fiverr.com/stone_reader/translate-a-chinese-headstone-ancestral-tablet-or-family-register';
+const a = document.getElementById('orderlink');
+if (ORDER_URL) { a.href = ORDER_URL; a.target = '_blank'; a.rel = 'noopener'; }
+else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); a.textContent = 'Ordering opens soon'; }
+}
+</script>
+</body>
+</html>
