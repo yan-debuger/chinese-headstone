@@ -60,7 +60,7 @@ label{display:grid;gap:4px;font-weight:600;font-size:15px}label small{font-weigh
 <label>Reign or era <small>the two characters before 年, e.g. 光緒 or 民國</small>
 <select id="era"></select></label>
 <div class="row">
-<label>Year number <small>元, 二十三, 廿三 or 23</small><input id="num" inputmode="text" placeholder="二十"></label>
+<label>Year number <small>元, 二十三, 廿三, 二三 or 23</small><input id="num" inputmode="text" placeholder="二十"></label>
 <label>Stem–branch year <small>two characters, often after 歲次</small><select id="gz"></select></label>
 </div>
 <p class="mute" style="margin:0;font-size:14px">You can fill in one of these or both. With both, the tool checks that they agree.</p>
@@ -210,19 +210,32 @@ const era=document.getElementById('era'),gz=document.getElementById('gz'),num=do
 era.innerHTML=ERAS.map((e,i)=>`<option value="${i}">${e[1]}</option>`).join('');
 gz.innerHTML='<option value="">— not carved —</option>'+Array.from({length:60},(_,i)=>`<option value="${i}">${gzName(i)} · ${['Wood','Wood','Fire','Fire','Earth','Earth','Metal','Metal','Water','Water'][i%10]} ${AN[i%12]}</option>`).join('');
 const D={'〇':0,'零':0,'一':1,'二':2,'兩':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
-function parseNum(t){t=(t||'').trim().replace(/年$/,'');if(!t)return null;if(/^\d+$/.test(t))return +t;if(t==='元'||t==='正')return 1;
- t=t.replace(/^廿/,'二十').replace(/^卅/,'三十').replace(/^卌/,'四十');let n=0,cur=0,ok=false;
- for(const ch of t){if(ch in D){cur=D[ch];ok=true}else if(ch==='十'){n+=(ok?cur:1)*10;cur=0;ok=false}else if(ch==='百'){n+=(ok?cur:1)*100;cur=0;ok=false}else return NaN}
- return n+cur}
+function parseNum(input){
+ let t=(input||'').trim().replace(/年$/,'').trim();
+ if(!t)return null;
+ if(t==='元'||t==='正')return 1;
+ t=t.replace(/[０-９]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xfee0));
+ if(/^\d+$/.test(t))return Number(t);
+ // Read digit-by-digit inscriptions (一一二, 二〇) separately from place values.
+ if([...t].every(ch=>Object.hasOwn(D,ch)))return Number([...t].map(ch=>D[ch]).join(''));
+ t=t.replace(/^廿/,'二十').replace(/^卅/,'三十').replace(/^卌/,'四十');
+ const parts=t.match(/^(?:([一二兩两三四五六七八九]?)百)?(?:([一二兩两三四五六七八九]?)十|[零〇](?=[一二兩两三四五六七八九]$))?([一二兩两三四五六七八九]?)$/);
+ if(!parts)return NaN;
+ const unit=ch=>ch===undefined?0:ch===''?1:D[ch];
+ return unit(parts[1])*100+unit(parts[2])*10+(D[parts[3]]||0);
+}
 const $=id=>document.getElementById(id);
 function show(src,big,cands,note){$('src').textContent=src;$('big').textContent=big;$('cands').textContent=cands;$('note').innerHTML=note}
 function update(){
  const e=ERAS[+era.value],n=parseNum(num.value),g=gz.value===''?null:+gz.value;
  const lunar='The Chinese year starts in late January or February, so an event early in the Western year may belong to the previous Chinese year.';
  if(e[0]&&n!==null){
-  if(isNaN(n)||n<1){show(e[0]+(num.value||'')+'年','?','',`<span class="warn">Could not read “${esc(num.value)}” as a year number. Try 元, 十五, 廿三 or digits.</span>`);return}
+  if(!Number.isSafeInteger(n)||n<1){show(e[0]+(num.value||'')+'年','?','',`<span class="warn">Could not read “${esc(num.value)}” as a year number. Try 元, 十五, 廿三 or digits.</span>`);return}
   const y=e[2]+n-1;let note=lunar;
-  if(n>e[3])note=`<span class="warn">${e[0]} lasted ${e[3]} years, so year ${n} did not exist. Check the carving.</span>`;
+  if(n>e[3]){
+   const warning=e[0]==='民國'?'This year is outside the calculator’s range.':`${e[0]} lasted ${e[3]} years, so year ${n} did not exist. Check the carving.`;
+   show(e[0]+n+'年','?','',`<span class="warn">${warning}</span>`);return
+  }
   else if(e[0]==='民國'&&y>1949)note='民國 years after 1949 are used in Taiwan. '+lunar;
   const gy=gzOfYear(y);let line=`${gzName(gy)} year`;
   if(g!==null)line+=g===gy?' — matches the stem–branch carved':' — does not match '+gzName(g)+'; one of the two is misread';
